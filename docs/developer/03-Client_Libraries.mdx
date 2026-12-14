@@ -17,6 +17,7 @@ Currently, the following client libraries are available:
 
 - [**Go**](https://github.com/drand/drand)
 - [**JavaScript**](https://github.com/drand/drand-client)
+- [**.NET**](https://github.com/NCodeGroup/Randomness)
 
 If your application cannot use the libraries above, you can make requests to the [**HTTP API**](./06-HTTP-API.md) endpoints using `curl`. If you have created a client library or know of a client library not listed here, [**please let us know by opening an issue**](https://github.com/drand/website/issues/new).
 
@@ -61,5 +62,34 @@ The JS drand client is an esmodule. It has no dependencies and is not transpiled
 
 - [**Usage and examples**](https://github.com/drand/drand-client#usage)
 - [**API reference**](https://github.com/drand/drand-client#api)
+
+## .NET / C#
+
+### **Install**
+
+In a .NET 10 project, install the package from [NuGet](https://www.nuget.org/packages/NCode.Randomness.Drand) with:
+
+```shell
+dotnet add package NCode.Randomness.Drand
+```
+
+### **Usage**
+
+`NCode.Randomness.Drand` is the drand adapter of [NCode.Randomness](https://randomness.ncode.io/), a .NET library that registers randomness beacons with dependency injection. It reads rounds from the [**HTTP**](./06-HTTP-API.md) API and verifies each one before any byte is used:
+
+- The round's signature must verify against the chain's group public key, which is pinned in the package, so no relay can substitute another key. It follows the quicknet chain and the default chain; the `evmnet` chain is not supported.
+- When the response carries a `randomness` member, it must be the SHA-256 hash of the signature, and the response must answer the round that was asked for.
+- It fails over between relays. It asks `https://api.drand.sh/` first and then, by default, `https://api2.drand.sh/`, `https://api3.drand.sh/` and `https://drand.cloudflare.com/`, one at a time, and returns the first round that verifies. The relays are configurable.
+- It fetches the latest round, a round by its number or the round that was due at a given time, and verifies a saved round without the network.
+
+It has no libp2p PubSub or gRPC transport, no watch or streaming API and no cache.
+
+```csharp
+builder.Services.AddRandomness(randomness).AddDrandBeacon(drand);
+```
+
+- [**Package README**](https://github.com/NCodeGroup/Randomness/blob/main/src/NCode.Randomness.Drand/README.md)
+- [**Documentation**](https://randomness.ncode.io/)
+- [**NuGet package**](https://www.nuget.org/packages/NCode.Randomness.Drand)
 
 ---
