@@ -149,11 +149,11 @@ const config: Config = {
           items: [
             {
               label: 'Dev Docs',
-              to: '/docs/home',
+              to: '/docs/',
             },
             {
               label: 'HTTP API Docs',
-              to: '/docs/developer/http-api/',
+              to: '/developer/http-api',
             },
           ],
         },
